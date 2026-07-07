@@ -1,0 +1,18 @@
+# JSLT evaluation suite — requirements
+# Install with: pip install -r requirements.txt
+
+# ── Statistical metrics (BLEU-4, chrF, chrF++, ROUGE-2/L, METEOR) ─────────────
+sacrebleu>=2.3.0         # BLEU-4, chrF, chrF++
+rouge-score>=0.1.2       # ROUGE-2, ROUGE-L
+nltk>=3.8.0              # METEOR  (also run: python -m nltk.downloader wordnet omw-1.4)
+numpy>=1.24.0
+pandas>=2.0.0            # used by main.py to assemble the score CSVs
+
+# ── Semantic metrics (BERTScore, BLEURT, COMET) — heavier, GPU recommended ────
+# Uncomment / install as needed; these pull in torch + large model checkpoints.
+# torch>=2.0.0                   # install the build that matches your CUDA
+# bert-score>=0.3.13            # BERTScore
+# unbabel-comet>=2.2.0          # COMET (Unbabel/wmt22-comet-da downloads on first use)
+# BLEURT is not on PyPI — install from source and download the BLEURT-20 checkpoint:
+#   pip install git+https://github.com/google-research/bleurt.git
+#   (see README for the checkpoint download)

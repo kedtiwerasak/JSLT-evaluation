@@ -1,0 +1,38 @@
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+build/
+dist/
+.eggs/
+.ipynb_checkpoints/
+
+# ---- Virtual environments ----
+.venv/
+venv/
+env/
+.conda/
+
+# ---- Model checkpoints (download separately; see README) ----
+BLEURT-20/
+BLEURT-20-D*/
+*.ckpt
+*.pt
+*.pth
+
+# ---- Third-party metric libraries (install via pip; see README) ----
+bleurt/
+COMET/
+bert_score/
+
+# ---- Evaluation inputs / outputs (bulky; keep out of the repo) ----
+data/
+output/
+results/
+
+# ---- Editors / OS ----
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
