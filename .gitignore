@@ -26,8 +26,8 @@ bleurt/
 COMET/
 bert_score/
 
-# ---- Evaluation inputs / outputs (bulky; keep out of the repo) ----
-data/
+# ---- Evaluation outputs (regenerated; keep out of the repo) ----
+# NOTE: data/ is intentionally tracked — it holds the paper's ref/hyp pairs.
 output/
 results/
 

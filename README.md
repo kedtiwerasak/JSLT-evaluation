@@ -34,6 +34,7 @@ statistic_base.py   BLEU / chrF / chrF++ / ROUGE-2 / ROUGE-L / METEOR (+ TER)
 lm_base.py          BERTScore / BLEURT / COMET
 main.py             CLI: score a refs/hyps file pair -> CSV(s)
 examples/           tiny refs.txt / hyps.txt sample (space-tokenised Japanese)
+data/               the paper's reference/hypothesis pairs (see below)
 requirements.txt    dependencies
 ```
 
@@ -117,6 +118,56 @@ rouge   = cal_rouge(refs, hyps)                # ROUGE-2 + ROUGE-L (P/R/F1)
 meteor  = cal_meteor(hyps, refs)               # note: (hypotheses, references)
 bert    = cal_bert_score(refs, hyps)           # BERTScore F1
 ```
+
+## Paper evaluation data (`data/`)
+
+`data/` contains the exact reference/hypothesis pairs behind the paper's
+leakage-free, video-independent results, so every reported number can be
+recomputed with this suite. Each leaf directory is one evaluated system and
+holds an aligned pair:
+
+```
+data/<language>/<system>__<checkpoint>__seed<S>/
+    refs.txt    ground-truth target sentences (Sudachi Mode C, space-tokenised)
+    hyps.txt    the model's decoded translations (beam size 4), line-aligned to refs.txt
+```
+
+`<language>` is `japanese` (2,551 test sentences) or `polish` (1,331).
+The directory name encodes the configuration:
+
+- **system** — regime + augmenter:
+  - `baseline` — no augmentation
+  - `aug_{llama8b,qwen8b,gemma9b,combined}` — **Augmentation** regime (train on original + LLM paraphrases). `combined` = all three LLMs pooled (ALLMs).
+  - `ft_{llama8b,qwen8b,gemma9b,combined}` — **Fine-tuning** regime (pre-train augmented, then fine-tune on original only)
+  - `depth_l{1,3,6}` — encoder/decoder **depth ablation** on the JSL baseline (Japanese only, seed 42 only)
+- **checkpoint** — `latest` (final-epoch; the paper's primary results) or `best` (WER-optimal epoch). The Best-vs-Latest checkpoint ablation compares the two. At the final epoch the original-validation (V1) and augmented-validation (V2) strategies coincide, so a single `latest` pair represents both.
+- **seed** — `42`, `123`, or `2024`. The paper reports the mean ± std over the three seeds.
+
+> Keep each `hyps.txt` with the `refs.txt` in the same folder: the sentence
+> ordering differs between systems, so refs and hyps are only aligned within a
+> directory — do not mix a refs file from one system with hyps from another.
+
+### System → paper mapping
+
+| Language | `system` folders | Paper table | Regime |
+|---|---|---|---|
+| japanese | `baseline`, `aug_*`, `ft_*` | Table "final-epoch, all configs" / statistical & semantic main tables | Baseline / Augmentation / Fine-tuning |
+| japanese | `aug_qwen8b`, `ft_qwen8b` (`best` + `latest`) | Checkpoint-selection ablation (Best vs Latest) | Augmentation / Fine-tuning |
+| japanese | `depth_l1`, `depth_l3`, `depth_l6` | Depth ablation | Baseline, varying depth |
+| polish | `baseline`, `aug_{qwen8b,gemma9b}`, `ft_{qwen8b,gemma9b}` | Generality: Polish Sign Language | Baseline / Augmentation / Fine-tuning |
+
+### Scoring a released system
+
+```bash
+mkdir -p results
+python main.py \
+    --refs data/japanese/aug_qwen8b__latest__seed42/refs.txt \
+    --hyps data/japanese/aug_qwen8b__latest__seed42/hyps.txt \
+    --output results/ja_aug_qwen8b_latest_seed42_
+```
+
+To reproduce a paper cell, score the `__seed42`, `__seed123`, and `__seed2024`
+directories for a system and average the per-sentence CSVs across the three runs.
 
 ## License
 
