@@ -1,13 +1,13 @@
 import os
 
+# Avoid the "multiple OpenMP runtimes" crash (torch c10.dll WinError 1114 on
+# Windows) when torch is loaded alongside MKL/TensorFlow. Must be set before any
+# torch import — mirrors scripts/preprocess.py in the training repo.
+os.environ.setdefault("KMP_DUPLICATE_LIB_OK", "TRUE")
+
 # NOTE: the heavy semantic-metric dependencies (bleurt, comet, bert_score, torch)
 # are imported lazily inside each function so that the statistical metrics remain
 # usable without installing them (see requirements.txt / README).
-
-
-def _detect_gpus():
-    import torch
-    return 1 if torch.cuda.device_count() > 0 else 0
 
 
 def cal_bleurt(references, hypotheses, checkpoint="bleurt/BLEURT-20"):
@@ -29,8 +29,9 @@ def cal_comet(srcs, hyps, model_name="Unbabel/wmt22-comet-da"):
     model_name: str, COMET model name
     Returns COMET list of sentence-level scores
     """
+    import torch  # load torch's DLLs before comet/lightning (avoids c10.dll init failure on Windows)
+    gpus = 1 if torch.cuda.device_count() > 0 else 0
     from comet import download_model, load_from_checkpoint
-    gpus = _detect_gpus()
     model_path = download_model(model_name)
     model = load_from_checkpoint(model_path)
 
@@ -49,8 +50,9 @@ def cal_bert_score(references, hypotheses, model_type="microsoft/deberta-xlarge-
     model_type: str, BERT model type
     Returns BERTScore F1
     """
+    import torch  # load torch's DLLs before bert_score (avoids c10.dll init failure on Windows)
+    gpus = 1 if torch.cuda.device_count() > 0 else 0
     from bert_score import BERTScorer
-    gpus = _detect_gpus()
     scorer = BERTScorer(model_type=model_type, num_layers=9 if "roberta" in model_type else 8, device="cuda" if gpus > 0 else "cpu")
     count = 0
     enconter = 1000

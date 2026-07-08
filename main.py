@@ -1,5 +1,17 @@
 import argparse
 import os
+
+# Preload torch BEFORE numpy/pandas/MKL are imported, and allow duplicate OpenMP
+# runtimes, to avoid torch's c10.dll "DLL initialization routine failed" crash on
+# Windows (WinError 1114) that occurs when an MKL/OpenMP runtime is loaded first.
+# Harmless (silently skipped) if torch is not installed — statistical metrics
+# then still run.
+os.environ.setdefault("KMP_DUPLICATE_LIB_OK", "TRUE")
+try:
+    import torch  # noqa: F401
+except Exception:
+    pass
+
 from datetime import datetime
 
 import pandas as pd
