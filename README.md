@@ -35,6 +35,8 @@ lm_base.py          BERTScore / BLEURT / COMET
 main.py             CLI: score a refs/hyps file pair -> CSV(s)
 examples/           tiny refs.txt / hyps.txt sample (space-tokenised Japanese)
 data/               the paper's reference/hypothesis pairs (see below)
+human_eval/         human-evaluation ratings, unblinding key, and scores (paper Sec. 7.7)
+scripts/human_eval/ error-analysis and human-evaluation scripts (paper Secs. 7.6-7.7)
 requirements.txt    dependencies
 ```
 
@@ -168,6 +170,14 @@ python main.py \
 
 To reproduce a paper cell, score the `__seed42`, `__seed123`, and `__seed2024`
 directories for a system and average the per-sentence CSVs across the three runs.
+
+## Human evaluation and error analysis
+
+`human_eval/` holds the completed ratings of the paper's human evaluation
+(two native Japanese raters, 100 test sentences, Baseline vs Aug–Qwen3-8B),
+the unblinding key, and the scoring summary. `scripts/human_eval/` holds the
+scripts that build and score the evaluation and compute the automatic error
+analysis. See [human_eval/README.md](human_eval/README.md) for details.
 
 ## License
 
